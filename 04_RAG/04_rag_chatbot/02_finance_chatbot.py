@@ -2,6 +2,9 @@ import streamlit as st
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage, ToolMessage
 import finance_retriever
+from dotenv import load_dotenv
+
+load_dotenv()
 
 llm = ChatOpenAI(model="gpt-4o-mini")
 

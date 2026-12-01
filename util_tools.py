@@ -3,6 +3,10 @@ from datetime import datetime
 import pytz
 import yfinance as yf
 from pydantic import BaseModel, Field
+from langchain_community.document_loaders import WebBaseLoader
+from tavily import TavilyClient
+import json
+from typing import List
 
 
 @tool # @tool 데코레이터를 사용하여 함수를 랭체인에서 사용할 수 있는 도구로 설정
@@ -35,3 +39,75 @@ def get_yf_stock_history(stock_history_input: StockHistoryInput) -> str:
     history_md = history.to_markdown() 
 
     return history_md
+
+
+@tool
+def simple_web_search(query: str, search_period: str='month') -> List:
+    """
+    주어진 query에 대해 웹검색을 하고, 결과를 반환한다.
+
+    Args:
+        query (str): 검색어
+        search_period (str): 검색 기간 (e.g., "week" for past week, "month" for past month, "year" for past year, "day" for past day)
+
+    Returns:
+        dict: 검색 결과
+    """
+    client = TavilyClient()
+
+    content = client.search(
+        query, 
+        time_range=search_period, #type:ignore
+    )
+    
+    results = content["results"]
+    return results
+
+@tool
+def web_search(query: str, r_path: str):
+    """
+    주어진 query에 대해 웹검색을 하고, 결과를 반환한다.
+
+    Args:
+        query (str): 검색어
+
+    Returns:
+        dict: 검색 결과
+    """
+    client = TavilyClient()
+
+    content = client.search(
+        query, 
+        search_depth="advanced",
+        include_raw_content=True,
+    )
+    
+    results = content["results"]
+
+    for result in results:
+        if result["raw_content"] is None:
+            try:
+                result["raw_content"] = load_web_page(result["url"])
+            except Exception as e:
+                print(f"Error loading page: {result['url']}")
+                print(e)
+                result["raw_content"] = result["content"]
+
+    resources_json_path = r_path + f'/resources_{datetime.now().strftime('%Y_%m%d_%H%M%S')}.json'
+    with open(resources_json_path, 'w', encoding='utf-8') as f:
+        json.dump(results, f, ensure_ascii=False, indent=4)
+   
+    return results, resources_json_path  # 검색 결과와 JSON 파일 경로 반환
+
+
+def load_web_page(url: str):
+    loader = WebBaseLoader(url, verify_ssl=False)
+
+    content = loader.load()
+    raw_content = content[0].page_content.strip()   #①
+
+    while '\n\n\n' in raw_content or '\t\t\t' in raw_content:
+        raw_content = raw_content.replace('\n\n\n', '\n\n')
+        raw_content = raw_content.replace('\t\t\t', '\t\t')
+        
+    return raw_content
