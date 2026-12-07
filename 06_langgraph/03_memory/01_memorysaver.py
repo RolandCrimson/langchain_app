@@ -1,5 +1,5 @@
 from typing import Dict, Any, Annotated
-from langgraph.graph import StateGraph, START, END
+from langgraph.graph import StateGraph, START, END, MessagesState
 from langgraph.checkpoint.memory import InMemorySaver
 from pydantic import BaseModel, Field
 from langchain_openai import ChatOpenAI
@@ -14,10 +14,13 @@ class ChatBotFlow:
     USET_CHAT = "USER_CHAT"
 
 
-class ChatState(BaseModel):
-    # add_messages를 사용하지 않으면 각 노드에서 상태값이 overwrite 됨
-    messages: Annotated[list, add_messages] = Field(default_factory=list, description="사용자 입력 메시지")
+# class ChatState(BaseModel):
+#     # add_messages를 사용하지 않으면 각 노드에서 상태값이 overwrite 됨
+#     messages: Annotated[list, add_messages] = Field(default_factory=list, description="사용자 입력 메시지")
 
+
+# MessagesState
+# messages: Annotated[list[AnyMessage], add_messages]
 
 model = ChatOpenAI(model="gpt-4o-mini")
 
@@ -25,8 +28,8 @@ SYSTEM_PROMPT = SystemMessage(
     content="당신은 금융 상담사입니다. 모든 질문에 최선을 다해 답변하십시오."
 )
 
-def chatting(state: ChatState) -> Dict[str, Any]:
-    messages_with_system = [SYSTEM_PROMPT] + state.messages
+def chatting(state: MessagesState) -> Dict[str, Any]:
+    messages_with_system = [SYSTEM_PROMPT] + state["messages"]
     response = model.invoke(messages_with_system)
     return {"messages": [response]}
 
@@ -34,7 +37,7 @@ def chatting(state: ChatState) -> Dict[str, Any]:
 def create_chatbot_graph():
     checkpointer = InMemorySaver()
 
-    workflow = StateGraph(ChatState)
+    workflow = StateGraph(MessagesState)
 
     workflow.add_node(ChatBotFlow.USET_CHAT, chatting)
     workflow.add_edge(START, ChatBotFlow.USET_CHAT)

@@ -7,6 +7,8 @@ from langchain_community.document_loaders import WebBaseLoader
 from tavily import TavilyClient
 import json
 from typing import List
+import httpx
+from geopy.geocoders import Nominatim
 
 
 @tool # @tool 데코레이터를 사용하여 함수를 랭체인에서 사용할 수 있는 도구로 설정
@@ -111,3 +113,26 @@ def load_web_page(url: str):
         raw_content = raw_content.replace('\t\t\t', '\t\t')
         
     return raw_content
+
+@tool
+def get_weather(city_name: str) -> dict:  # 날씨 도구 함수
+    """도시 이름을 받아 해당 도시의 현재 날씨 정보를 반환합니다."""
+    if city_name:
+        latitude, longitude = get_coordinates(city_name)
+    else:
+        raise ValueError("City name must be provided to get weather information.")
+
+    url = f"https://api.open-meteo.com/v1/forecast?latitude={latitude}&longitude={longitude}&current_weather=true"
+    response = httpx.get(url)
+    response.raise_for_status()  # Raises an exception for HTTP errors
+    return response.json()
+
+
+def get_coordinates(city_name: str) -> tuple[float, float]:
+    """도시 이름을 받아 위도와 경도를 반환합니다."""
+    geolocator = Nominatim(user_agent="weather_app")
+    location = geolocator.geocode(city_name)
+    if location:
+        return location.latitude, location.longitude
+    else:
+        raise ValueError(f"Could not find coordinates for {city_name}")

@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from langchain_core.messages import SystemMessage
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.sqlite import SqliteSaver
-from langgraph.graph import END, START, StateGraph
+from langgraph.graph import END, START, StateGraph, MessagesState
 from langgraph.graph.message import add_messages
 from pydantic import BaseModel, Field
 
@@ -18,11 +18,14 @@ class ChatBotFlow:
 
 
 # 대화 상태 정의 (add_messages로 메시지 누적)
-class ChatState(BaseModel):
-    messages: Annotated[list, add_messages] = Field(
-        default_factory=list, description="대화 메시지 목록"
-    )
+# class ChatState(BaseModel):
+#     messages: Annotated[list, add_messages] = Field(
+#         default_factory=list, description="대화 메시지 목록"
+#     )
 
+
+# MessagesState
+# messages: Annotated[list[AnyMessage], add_messages]
 
 model = ChatOpenAI(model="gpt-4o-mini")
 
@@ -31,15 +34,15 @@ SYSTEM_PROMPT = SystemMessage(
 )
 
 
-def chatting(state: ChatState) -> Dict[str, Any]:
-    messages_with_system = [SYSTEM_PROMPT] + state.messages
+def chatting(state: MessagesState) -> Dict[str, Any]:
+    messages_with_system = [SYSTEM_PROMPT] + state["messages"]
     response = model.invoke(messages_with_system)
     return {"messages": [response]}
 
 
 # 외부에서 생성된 checkpointer를 주입받도록 수정
 def create_chatbot_graph(checkpointer: SqliteSaver):
-    workflow = StateGraph(ChatState)
+    workflow = StateGraph(MessagesState)
 
     workflow.add_node(ChatBotFlow.USER_CHAT, chatting)
     workflow.add_edge(START, ChatBotFlow.USER_CHAT)
