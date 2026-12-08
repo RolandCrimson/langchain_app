@@ -1,7 +1,7 @@
 import sys
 
-# sys.path.append("C:/cloud_backend/langchain_app")
-sys.path.append("D:/source/ai/langchain_app")
+sys.path.append("C:/cloud_backend/langchain_app")
+# sys.path.append("D:/source/ai/langchain_app")
 
 from langchain_core.messages import HumanMessage, ToolMessage
 from langgraph.graph import StateGraph, MessagesState, START, END
@@ -107,7 +107,7 @@ def main():
     tools = [get_current_time, get_yf_stock_history, simple_web_search, get_weather]
     tool_node = ToolNode(tools)
     #ChatOpenAI(model="gpt-4o-mini") 대신 init_chat_model 사요할 수 있음
-    model = init_chat_model("gpt-4o-mini", model_provider="openai")
+    model = init_chat_model("gpt-5.4-mini", model_provider="openai")
     model_with_tools = model.bind_tools(tools)
 
     test_queries = [
