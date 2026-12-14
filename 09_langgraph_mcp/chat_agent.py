@@ -36,7 +36,7 @@ def create_system_prompt() -> str:
 
 
 st.set_page_config(page_title="Lastcoder Agent Chat")
-st.title("에이전트 챗봇")
+st.title("🖥️에이전트 챗봇")
 
 
 @st.cache_resource
