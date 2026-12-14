@@ -130,7 +130,8 @@ def get_weather(city_name: str) -> dict:  # 날씨 도구 함수
 
 def get_coordinates(city_name: str) -> tuple[float, float]:
     """도시 이름을 받아 위도와 경도를 반환합니다."""
-    geolocator = Nominatim(user_agent="weather_app")
+    geolocator = Nominatim(user_agent="weather_app(jonghyeok.bae@gmail.com)")
+    # user_agent="weather_app(jonghyeok.bae@gmail.com)" OpenStreetMap 서버에서 호출자를 식별할 수 있는 ID
     location = geolocator.geocode(city_name)
     if location:
         return location.latitude, location.longitude
