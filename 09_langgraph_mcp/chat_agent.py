@@ -1,5 +1,3 @@
-from contextlib import asynccontextmanager
-from pathlib import Path
 import streamlit as st
 import uuid
 import queue
@@ -15,7 +13,7 @@ import threading
 
 def create_system_prompt() -> str:
     """에이전트를 위한 프롬프트 템플릿을 생성합니다."""
-    system_prompt = """당신은 친절하고 도움이 되는 AI 어시스턴트 "금토깽"입니다. 
+    system_prompt = """당신은 친절하고 도움이 되는 AI 어시스턴트 "천리안"입니다. 
 
 다음과 같은 도구들을 활용하여 사용자를 도와드릴 수 있습니다:
 - 웹페이지의 텍스트 콘텐츠를 스크랩하여 정보를 가져올 수 있습니다
