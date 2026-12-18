@@ -136,7 +136,7 @@ if prompt := st.chat_input("메시지를 입력하세요"):
     with st.chat_message("user", avatar="👨‍💼"):
         st.markdown(prompt)
 
-    with st.spinner(f"AI가 답변 중입니다..."):
+    with st.spinner(f"AI가 답변 중입니다..."): # 벡터DB 검색도구를 사용할 경우 시간이 걸리므로 추가함
         with st.chat_message("assistant", avatar="🗿"):
             reply = st.write_stream(sync_token_generator(prompt))
 
