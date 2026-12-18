@@ -166,7 +166,7 @@ def format_docs(docs):
 @mcp.tool()
 def get_finance_info(query: str) -> str:
     """
-    사용자가 금유에 관한 질문을 하면 금융벡터 DB를 검색하여 답변을 제공합니다.
+    사용자가 금융에 관한 질문을 하면 금융벡터 DB를 검색하여 답변을 제공합니다.
 
     Args:
         query (str): 검색어
